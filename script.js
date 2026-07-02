@@ -3,9 +3,10 @@
 
   const LOADER_DURATION = 2000;
   const NAV_SHOW_OFFSET = 400;
+  const isMobile = window.matchMedia('(max-width: 767px)').matches;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const loader = document.getElementById('loader');
-  const mainContent = document.getElementById('main-content');
   const nav = document.getElementById('nav');
   const enterBtn = document.getElementById('enter-btn');
   const searchInput = document.getElementById('search-input');
@@ -13,6 +14,7 @@
   const searchEmpty = document.getElementById('search-empty');
   const starsContainer = document.getElementById('stars');
   const particlesContainer = document.getElementById('particles');
+  const heroContent = document.querySelector('.hero-content');
 
   /* ---- Loading Experience ---- */
 
@@ -31,19 +33,19 @@
 
   function createStars() {
     if (!starsContainer) return;
-    const count = window.innerWidth < 768 ? 60 : 100;
+    const count = isMobile ? 35 : 80;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < count; i++) {
       const star = document.createElement('span');
       star.className = 'star';
-      const size = Math.random() * 2 + 0.5;
+      const size = Math.random() * 1.5 + 0.5;
       star.style.cssText =
         'width:' + size + 'px;height:' + size + 'px;' +
         'top:' + (Math.random() * 70) + '%;' +
         'left:' + (Math.random() * 100) + '%;' +
-        '--opacity:' + (Math.random() * 0.5 + 0.2) + ';' +
-        '--duration:' + (Math.random() * 4 + 2) + 's;' +
+        '--opacity:' + (Math.random() * 0.4 + 0.15) + ';' +
+        '--duration:' + (Math.random() * 5 + 3) + 's;' +
         '--delay:' + (Math.random() * 5) + 's;';
       fragment.appendChild(star);
     }
@@ -54,8 +56,8 @@
   /* ---- Background: Particles ---- */
 
   function createParticles() {
-    if (!particlesContainer) return;
-    const count = window.innerWidth < 768 ? 15 : 25;
+    if (!particlesContainer || isMobile) return;
+    const count = 18;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < count; i++) {
@@ -65,7 +67,7 @@
       particle.style.cssText =
         'width:' + size + 'px;height:' + size + 'px;' +
         'left:' + (Math.random() * 100) + '%;' +
-        '--opacity:' + (Math.random() * 0.3 + 0.15) + ';' +
+        '--opacity:' + (Math.random() * 0.25 + 0.1) + ';' +
         '--duration:' + (Math.random() * 20 + 12) + 's;' +
         '--delay:' + (Math.random() * 15) + 's;' +
         '--drift:' + (Math.random() * 60 - 30) + 'px;';
@@ -78,14 +80,21 @@
   createStars();
   createParticles();
 
+  /* ---- Smooth Scroll Helper ---- */
+
+  function smoothScrollTo(element) {
+    if (!element) return;
+    const navOffset = nav && nav.classList.contains('visible') ? 70 : 0;
+    const top = element.getBoundingClientRect().top + window.scrollY - navOffset;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+  }
+
   /* ---- Enter Button ---- */
 
   if (enterBtn) {
     enterBtn.addEventListener('click', function () {
       const target = document.getElementById('search-section') || document.getElementById('menu');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      smoothScrollTo(target);
     });
   }
 
@@ -122,10 +131,7 @@
     link.addEventListener('click', function (e) {
       e.preventDefault();
       const targetId = link.getAttribute('href').slice(1);
-      const target = document.getElementById(targetId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      smoothScrollTo(document.getElementById(targetId));
     });
   });
 
@@ -178,14 +184,17 @@
 
     const observerOptions = {
       root: null,
-      rootMargin: '0px 0px -40px 0px',
-      threshold: 0.1
+      rootMargin: isMobile ? '0px 0px -20px 0px' : '0px 0px -40px 0px',
+      threshold: isMobile ? 0.05 : 0.1
     };
 
     const revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
+          if (isMobile) {
+            revealObserver.unobserve(entry.target);
+          }
         }
       });
     }, observerOptions);
@@ -195,26 +204,30 @@
     });
 
     drinkCards.forEach(function (card, index) {
-      card.style.transitionDelay = (index % 4) * 0.08 + 's';
+      if (!isMobile) {
+        card.style.transitionDelay = (index % 4) * 0.08 + 's';
+      }
       revealObserver.observe(card);
     });
   }
 
-  /* ---- Parallax Hero ---- */
+  /* ---- Scroll Handler ---- */
 
-  const heroContent = document.querySelector('.hero-content');
   let ticking = false;
+  let lastScrollY = 0;
 
   function onScroll() {
+    lastScrollY = window.scrollY;
+
     if (!ticking) {
       requestAnimationFrame(function () {
         updateNavVisibility();
         updateActiveNav();
 
-        if (heroContent && window.scrollY < window.innerHeight) {
-          const offset = window.scrollY * 0.25;
-          const opacity = 1 - window.scrollY / (window.innerHeight * 0.8);
-          heroContent.style.transform = 'translateY(' + offset + 'px)';
+        if (!isMobile && !prefersReducedMotion && heroContent && lastScrollY < window.innerHeight) {
+          const offset = lastScrollY * 0.15;
+          const opacity = 1 - lastScrollY / (window.innerHeight * 0.85);
+          heroContent.style.transform = 'translate3d(0,' + offset + 'px,0)';
           heroContent.style.opacity = Math.max(0, opacity);
         }
 
@@ -226,17 +239,5 @@
 
   window.addEventListener('scroll', onScroll, { passive: true });
   updateNavVisibility();
-
-  /* ---- Drink Card Touch Feedback ---- */
-
-  drinkCards.forEach(function (card) {
-    card.addEventListener('touchstart', function () {
-      card.style.transform = 'translateY(-2px)';
-    }, { passive: true });
-
-    card.addEventListener('touchend', function () {
-      card.style.transform = '';
-    }, { passive: true });
-  });
 
 })();

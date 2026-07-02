@@ -186,40 +186,16 @@ body.loading {
     linear-gradient(180deg, transparent 0%, rgba(8, 17, 31, 0.3) 30%, rgba(8, 17, 31, 0.8) 100%);
 }
 
-.bg-ocean::before,
 .bg-ocean::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 200%;
-  height: 100%;
-}
-
-.bg-ocean::before {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0px,
-    transparent 80px,
-    rgba(80, 160, 255, 0.03) 80px,
-    rgba(80, 160, 255, 0.06) 120px,
-    transparent 120px,
-    transparent 200px
-  );
-  animation: oceanShimmer 12s linear infinite;
-}
-
-.bg-ocean::after {
   bottom: 10%;
+  left: 0;
+  width: 100%;
   height: 60%;
   background: radial-gradient(ellipse at 30% 50%, var(--blue-glow) 0%, transparent 50%),
               radial-gradient(ellipse at 70% 60%, rgba(212, 175, 55, 0.04) 0%, transparent 40%);
   animation: oceanGlow 8s ease-in-out infinite alternate;
-}
-
-@keyframes oceanShimmer {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-200px); }
 }
 
 @keyframes oceanGlow {
@@ -330,125 +306,6 @@ body.loading {
 @keyframes glassSweep {
   0%, 100% { transform: translateX(-10%); opacity: 0.5; }
   50% { transform: translateX(10%); opacity: 1; }
-}
-
-/* ---- BILLIARD BALLS (subtle background) ---- */
-
-.bg-billiard-balls {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.billiard-ball {
-  position: absolute;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.12;
-  filter: blur(0.3px);
-  box-shadow:
-    inset -4px -4px 12px rgba(0, 0, 0, 0.5),
-    inset 3px 3px 8px rgba(255, 255, 255, 0.15),
-    0 8px 30px rgba(0, 0, 0, 0.3);
-  animation: billiardFloat var(--float-duration, 22s) ease-in-out infinite;
-  animation-delay: var(--float-delay, 0s);
-}
-
-.billiard-ball-num {
-  font-family: var(--font-body);
-  font-weight: 700;
-  line-height: 1;
-  position: relative;
-  z-index: 1;
-}
-
-.billiard-ball--8 {
-  width: 72px;
-  height: 72px;
-  top: 18%;
-  left: 8%;
-  background: radial-gradient(circle at 35% 30%, #3a3a3a 0%, #0a0a0a 55%, #000 100%);
-  --float-duration: 24s;
-  --float-delay: 0s;
-}
-
-.billiard-ball--8 .billiard-ball-num {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
-  border-radius: 50%;
-  color: #0a0a0a;
-  font-size: 0.85rem;
-}
-
-.billiard-ball--1 {
-  width: 48px;
-  height: 48px;
-  top: 55%;
-  right: 10%;
-  background: radial-gradient(circle at 35% 30%, #f5e6a0 0%, #D4AF37 50%, #a08020 100%);
-  --float-duration: 20s;
-  --float-delay: -5s;
-}
-
-.billiard-ball--1 .billiard-ball-num {
-  color: #fff;
-  font-size: 1rem;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.billiard-ball--9 {
-  width: 56px;
-  height: 56px;
-  bottom: 22%;
-  left: 15%;
-  background:
-    radial-gradient(circle at 35% 30%, #f5e6a0 0%, #D4AF37 45%, #a08020 100%);
-  --float-duration: 26s;
-  --float-delay: -10s;
-}
-
-.billiard-ball--9::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 45%;
-  background: radial-gradient(ellipse at 50% 0%, #fff 0%, #f0f0f0 100%);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  opacity: 0.85;
-}
-
-.billiard-ball--9 .billiard-ball-num {
-  color: #1a1a1a;
-  font-size: 0.9rem;
-  margin-top: 8px;
-}
-
-@keyframes billiardFloat {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0.1;
-  }
-  25% {
-    transform: translate(12px, -18px) rotate(8deg);
-    opacity: 0.14;
-  }
-  50% {
-    transform: translate(-8px, -30px) rotate(-5deg);
-    opacity: 0.12;
-  }
-  75% {
-    transform: translate(15px, -12px) rotate(6deg);
-    opacity: 0.15;
-  }
 }
 
 /* ---- NAVIGATION ---- */
@@ -1115,8 +972,76 @@ body.loading {
 
 /* ---- PARALLAX HERO ---- */
 
-.hero-content {
-  will-change: transform;
+/* ---- MOBILE PERFORMANCE ---- */
+
+@media (max-width: 767px) {
+  html {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  .bg-gradient {
+    animation: none;
+  }
+
+  .bg-fog--1,
+  .bg-fog--2 {
+    animation: none;
+  }
+
+  .bg-glass-reflection {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .bg-moon {
+    animation: none;
+  }
+
+  .glass-card,
+  .nav-inner,
+  .search-wrap {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .reveal {
+    filter: none;
+    transform: translateY(16px);
+    transition-duration: 0.6s;
+  }
+
+  .drink-card.reveal-card {
+    filter: none;
+    transform: translateY(12px);
+    transition-duration: 0.5s;
+  }
+
+  .drink-card:hover {
+    transform: none;
+  }
+
+  .drink-card:active {
+    transform: scale(0.98);
+    border-color: rgba(212, 175, 55, 0.15);
+  }
+
+  .drink-card-shine {
+    display: none;
+  }
+
+  .btn,
+  .nav-link,
+  .footer-icon {
+    touch-action: manipulation;
+  }
+
+  .hero-content {
+    will-change: auto;
+  }
 }
 
 /* ---- REDUCED MOTION ---- */
@@ -1126,10 +1051,6 @@ body.loading {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .billiard-ball {
-    opacity: 0.08;
   }
 
   .reveal {
@@ -1146,6 +1067,10 @@ body.loading {
 /* ---- TABLET & DESKTOP ---- */
 
 @media (min-width: 768px) {
+  .hero-content {
+    will-change: transform;
+  }
+
   .hero {
     padding: 3rem 2rem 5rem;
   }
